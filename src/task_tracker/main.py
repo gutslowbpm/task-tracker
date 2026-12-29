@@ -19,6 +19,8 @@ def main() -> None:
         return
 
     action = sys.argv[1].lower()
+    description = sys.argv[2].lower()
+
     if action not in actions:
         print("Actions available: 'add', 'update', 'delete', 'mark-in-progress', 'mark-done', 'list'.")
         return
@@ -27,23 +29,13 @@ def main() -> None:
         if len(sys.argv) != 3: 
             print("Error: formato invalido. Use: task-tracker add 'Tarefa'")
             return
-        description = sys.argv[2]
         if description.strip() == "":
             print("Error: descrição vazia")
             return
         
-        print("Tarefa aceita")
-
-        task = {
-            "id": 3,
-            "description": sys.argv[2],
-            "status": "todo",
-            "createdAt": "", #TODO: criar hora automaticamente
-            "updatedAt": "", #TODO: atualizar automaticamente
-        }
         # garante que o arquivo json existe e que não esteja vazio
         if not TASKS_FILE.exists() or TASKS_FILE.stat().st_size == 0:
-            with open("tasks.json", "w") as file:
+            with open(TASKS_FILE, "w") as file:
                 file.write("[]")
 
         # Padrão: Read-Modify-Write
@@ -51,10 +43,21 @@ def main() -> None:
         with open(TASKS_FILE, 'r') as file:
             tasks = json.load(file)
         # Modifica os dados carregados
+        ids = [task["id"] for task in tasks]
+        now_time = datetime.now().isoformat(timespec="seconds")
+        task = {
+                    "id": max(ids, default=0) + 1,
+                    "description": description,
+                    "status": "todo",
+                    "createdAt": now_time, 
+                    "updatedAt": now_time
+                }
         tasks.append(task)
         # escreva os dados no arquivo
         with open(TASKS_FILE, 'w') as file:
-            json.dump(tasks, file, indent=4)
+            json.dump(tasks, file, indent=4, ensure_ascii=False)
+
+        print(f"Output: Task added successfully (ID: {task["id"]})")
 
     elif action == 'update':
         pass
