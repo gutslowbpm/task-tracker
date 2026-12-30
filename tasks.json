@@ -1,0 +1,51 @@
+[
+    {
+        "id": 1,
+        "description": "estudar backend",
+        "status": "todo",
+        "createdAt": "2026-12-29T07:47:52",
+        "updatedAt": "2026-12-29T07:47:52"
+    },
+    {
+        "id": 2,
+        "description": "estudar filosofia",
+        "status": "todo",
+        "createdAt": "2026-12-29T07:47:57",
+        "updatedAt": "2026-12-29T07:47:57"
+    },
+    {
+        "id": 3,
+        "description": "fazer renda online",
+        "status": "todo",
+        "createdAt": "2026-12-29T07:48:03",
+        "updatedAt": "2026-12-29T07:48:03"
+    },
+    {
+        "id": 4,
+        "description": "estudar inglês",
+        "status": "todo",
+        "createdAt": "2026-12-29T07:49:51",
+        "updatedAt": "2026-12-29T07:49:51"
+    },
+    {
+        "id": 5,
+        "description": "aprender arte marcial",
+        "status": "todo",
+        "createdAt": "2026-12-29T07:51:08",
+        "updatedAt": "2026-12-29T07:51:08"
+    },
+    {
+        "id": 6,
+        "description": "aprender asobiar",
+        "status": "todo",
+        "createdAt": "2026-12-29T07:51:33",
+        "updatedAt": "2026-12-29T07:51:33"
+    },
+    {
+        "id": 7,
+        "description": "falar inglês",
+        "status": "todo",
+        "createdAt": "2026-12-29T07:53:13",
+        "updatedAt": "2026-12-29T07:53:13"
+    }
+]

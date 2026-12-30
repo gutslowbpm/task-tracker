@@ -11,32 +11,34 @@ TASKS_FILE = Path("tasks.json")
 def main() -> None:
     """Application entry point."""
 
-    actions = ['add', 'update', 'delete', 'mark-in-progress', 'mark-done', 'list']
-
-
     if len(sys.argv) < 2:
         print("Format invalid. task-tracker need an action")
         return
 
+    # garante que o arquivo json existe e que não esteja vazio
+    if not TASKS_FILE.exists() or TASKS_FILE.stat().st_size == 0:
+        with open(TASKS_FILE, "w") as file:
+            file.write("[]")
+
     action = sys.argv[1].lower()
-    description = sys.argv[2].lower()
+
+    actions = ['add', 'update', 'delete', 'mark-in-progress', 'mark-done', 'list']
 
     if action not in actions:
         print("Actions available: 'add', 'update', 'delete', 'mark-in-progress', 'mark-done', 'list'.")
         return
 
+    # feat: add
     if action == "add":
+        
         if len(sys.argv) != 3: 
             print("Error: formato invalido. Use: task-tracker add 'Tarefa'")
             return
+        description = sys.argv[2]
         if description.strip() == "":
             print("Error: descrição vazia")
             return
         
-        # garante que o arquivo json existe e que não esteja vazio
-        if not TASKS_FILE.exists() or TASKS_FILE.stat().st_size == 0:
-            with open(TASKS_FILE, "w") as file:
-                file.write("[]")
 
         # Padrão: Read-Modify-Write
         # Le e carrega
@@ -59,15 +61,47 @@ def main() -> None:
 
         print(f"Output: Task added successfully (ID: {task["id"]})")
 
-    elif action == 'update':
-        pass
+    # feat: list
+    elif action == 'list':
+        with open(TASKS_FILE, 'r') as file:
+            all_tasks = json.load(file)
+        number_of_tasks = len(all_tasks)
+        if number_of_tasks == 0:
+            print("No task registered.")
+            return
+                    
+        if len(sys.argv) == 2:
+
+            print(f"Tasks Available: {number_of_tasks}\n")
+            for task in all_tasks:
+                print(f'Id: {task['id']}')
+                print(f'Task: {task['description']}')
+                print(f'Status: {task['status']}')
+                print('-----------------------------')
+
+        if len(sys.argv) == 3:
+            status_task = sys.argv[2]
+            if status_task not in ['todo', 'done', 'in-progress']:
+                print('status of tasks invalid.')
+                return
+            
+            tasks_filtered = [task for task in all_tasks
+                              if task["status"] == status_task]
+            number_of_tasks_filtered = len(tasks_filtered)
+            print(f"Tasks Available: {number_of_tasks_filtered}\n" )
+            for task in tasks_filtered:
+                print(f'Id: {task['id']}')
+                print(f'Task: {task['description']}')
+                print(f'Status: {task['status']}')
+                print('-----------------------------')
+
     elif action == 'delete':
         pass
     elif action == 'mark-in-progress':
         pass
     elif action == 'mark-done':
         pass
-    elif action == 'list':
+    elif action == 'update':
         pass
 
 
