@@ -131,12 +131,39 @@ def main() -> None:
 
 
         
-            
+    elif action == 'update':
+        if len(sys.argv) != 4:
+            print("Error: format invalid. Example: task-cli update 1 'New task'")
+            return
+        try:
+            task_id = int(sys.argv[2])
+        except ValueError:
+            print("input an id valid.")
+            return
+        if task_id <= 0:
+            print("id not be negative.")
+            return
+        
+        new_description = sys.argv[3]
+        if new_description.strip() == "":
+            print("description not be null.")
+            return
+
+        tasks = load_tasks()
+        
+        for task in tasks:
+            if task["id"] == task_id:
+                time_now = datetime.now().isoformat(timespec="seconds")
+                task["description"] = new_description
+                task["updatedAt"] = time_now
+                save_tasks(tasks)
+                print(f"Output: Task {task_id} updated successfuly!")
+                return
+        print("Task not find.")
+        return
     elif action == 'mark-in-progress':
         pass
     elif action == 'mark-done':
-        pass
-    elif action == 'update':
         pass
 
 
