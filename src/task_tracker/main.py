@@ -161,10 +161,38 @@ def main() -> None:
                 return
         print("Task not find.")
         return
-    elif action == 'mark-in-progress':
-        pass
-    elif action == 'mark-done':
-        pass
+    
+    elif action == 'mark-in-progress' or action == 'mark-done':
+        if len(sys.argv) != 3:
+            print('Error: invalid arguments. example task-cli mark-done 1')
+            return
+
+        try:
+            task_id = int(sys.argv[2])
+        except ValueError:
+            print("id need an integer")
+            return
+        if task_id <= 0:
+            print("id not be negative")
+            return
+
+        tasks = load_tasks()
+
+        for task in tasks:
+            if task["id"] == task_id:
+                status_map = {
+                    "mark-done" : "done",
+                    "mark-in-progress": "in-progress"
+                }
+                new_status = status_map[action]
+                time_now = datetime.now().isoformat(timespec="seconds")
+                task["status"] = new_status
+                task["updatedAt"] = time_now
+                save_tasks(tasks)
+                print(f"Output: Task {task_id} updated successfuly!")
+                return
+        print("Task not found.")
+        return
 
 
 if __name__ == "__main__":
