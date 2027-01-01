@@ -25,6 +25,15 @@ def save_tasks(tasks: list) -> None:
     with open(TASKS_FILE, 'w') as file:
         json.dump(tasks, file, indent=4, ensure_ascii=False)
 
+def validate_id(raw_id: str) -> int | None:
+    try:
+        task_id = int(raw_id)
+    except ValueError:
+        return
+    if task_id <= 0:
+        return 
+    return task_id
+
 def main() -> None:
     """Application entry point."""
 
@@ -113,13 +122,10 @@ def main() -> None:
             print(f"arguments invalid delete need an unique id task. example task-cli delete 1 ")
             return
 
-        try:
-            task_id = int(sys.argv[2])
-        except ValueError:
-                print("Id need an int number")
-                return
-        if task_id <= 0:
-            print("Task id need an positive number")
+        raw_id = sys.argv[2]
+        task_id = validate_id(raw_id)
+        if task_id is None:
+            print('Please enter a valid task ID.')
             return
         tasks = load_tasks()
         tasks_filtered = [task for task in tasks if task_id != task["id"]]
@@ -127,7 +133,7 @@ def main() -> None:
             save_tasks(tasks_filtered)
             print(f"Output: Task deleted successfully (ID: {task_id})")
         else:
-            print(f"Task {task_id} not find.")
+            print(f"Task {task_id} not found.")
 
 
         
@@ -135,13 +141,11 @@ def main() -> None:
         if len(sys.argv) != 4:
             print("Error: format invalid. Example: task-cli update 1 'New task'")
             return
-        try:
-            task_id = int(sys.argv[2])
-        except ValueError:
-            print("input an id valid.")
-            return
-        if task_id <= 0:
-            print("id not be negative.")
+
+        raw_id = sys.argv[2]
+        task_id = validate_id(raw_id)
+        if task_id is None:
+            print('Please enter a valid task ID.')
             return
         
         new_description = sys.argv[3]
@@ -159,7 +163,7 @@ def main() -> None:
                 save_tasks(tasks)
                 print(f"Output: Task {task_id} updated successfuly!")
                 return
-        print("Task not find.")
+        print("Task not found.")
         return
     
     elif action == 'mark-in-progress' or action == 'mark-done':
@@ -167,13 +171,10 @@ def main() -> None:
             print('Error: invalid arguments. example task-cli mark-done 1')
             return
 
-        try:
-            task_id = int(sys.argv[2])
-        except ValueError:
-            print("id need an integer")
-            return
-        if task_id <= 0:
-            print("id not be negative")
+        raw_id = sys.argv[2]
+        task_id = validate_id(raw_id)
+        if task_id is None:
+            print('insert an ID valid.')
             return
 
         tasks = load_tasks()
