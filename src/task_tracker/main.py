@@ -8,6 +8,23 @@ from datetime import datetime
 # Constants
 TASKS_FILE = Path("tasks.json")
 
+def initialize_file() -> None:
+    # garante que o arquivo json existe e que não esteja vazio
+    if not TASKS_FILE.exists() or TASKS_FILE.stat().st_size == 0:
+        with open(TASKS_FILE, "w") as file:
+            file.write("[]")
+
+
+def load_tasks() -> list:
+    with open(TASKS_FILE, 'r') as file:
+        tasks = json.load(file)
+    return tasks
+
+
+def save_tasks(tasks: list) -> None:
+    with open(TASKS_FILE, 'w') as file:
+        json.dump(tasks, file, indent=4, ensure_ascii=False)
+
 def main() -> None:
     """Application entry point."""
 
@@ -15,10 +32,7 @@ def main() -> None:
         print("Format invalid. task-tracker need an action")
         return
 
-    # garante que o arquivo json existe e que não esteja vazio
-    if not TASKS_FILE.exists() or TASKS_FILE.stat().st_size == 0:
-        with open(TASKS_FILE, "w") as file:
-            file.write("[]")
+    
 
     action = sys.argv[1].lower()
 
@@ -27,6 +41,8 @@ def main() -> None:
     if action not in actions:
         print("Actions available: 'add', 'update', 'delete', 'mark-in-progress', 'mark-done', 'list'.")
         return
+
+    initialize_file()
 
     # feat: add
     if action == "add":
@@ -41,9 +57,8 @@ def main() -> None:
         
 
         # Padrão: Read-Modify-Write
-        # Le e carrega
-        with open(TASKS_FILE, 'r') as file:
-            tasks = json.load(file)
+        # carrega os dados
+        tasks = load_tasks()
         # Modifica os dados carregados
         ids = [task["id"] for task in tasks]
         now_time = datetime.now().isoformat(timespec="seconds")
@@ -56,15 +71,13 @@ def main() -> None:
                 }
         tasks.append(task)
         # escreva os dados no arquivo
-        with open(TASKS_FILE, 'w') as file:
-            json.dump(tasks, file, indent=4, ensure_ascii=False)
+        save_tasks(tasks)
 
         print(f"Output: Task added successfully (ID: {task["id"]})")
 
     # feat: list
     elif action == 'list':
-        with open(TASKS_FILE, 'r') as file:
-            all_tasks = json.load(file)
+        all_tasks = load_tasks()
         number_of_tasks = len(all_tasks)
         if number_of_tasks == 0:
             print("No task registered.")
@@ -96,7 +109,29 @@ def main() -> None:
                 print('-----------------------------')
 
     elif action == 'delete':
-        pass
+        if len(sys.argv) != 3:
+            print(f"arguments invalid delete need an unique id task. example task-cli delete 1 ")
+            return
+
+        try:
+            task_id = int(sys.argv[2])
+        except ValueError:
+                print("Id need an int number")
+                return
+        if task_id <= 0:
+            print("Task id need an positive number")
+            return
+        tasks = load_tasks()
+        tasks_filtered = [task for task in tasks if task_id != task["id"]]
+        if len(tasks) != len(tasks_filtered):
+            save_tasks(tasks_filtered)
+            print(f"Output: Task deleted successfully (ID: {task_id})")
+        else:
+            print(f"Task {task_id} not find.")
+
+
+        
+            
     elif action == 'mark-in-progress':
         pass
     elif action == 'mark-done':
